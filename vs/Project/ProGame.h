@@ -1,5 +1,4 @@
-#ifndef PROGAME_H
-#define PROGAME_H
+#pragma once
 
 #include "Game.h"
 #include "MainMenuScreen.h"
@@ -8,11 +7,11 @@
 #include "WinScreen.h"
 
 namespace Engine {
-    class ProGame :
-        public Engine::Game {
+    class ProGame : public Game {
     public:
-        ProGame(Setting* setting);
-        ~ProGame();
+        explicit ProGame(Setting* setting);
+        ~ProGame() override = default;
+
         void Init() override;
         void Update() override;
         void Render() override;
@@ -20,9 +19,8 @@ namespace Engine {
     private:
         MainMenuScreen mainMenuScreen;
         InGame inGameScreen;
-        Screen* currentScreen;
         DeathScreen deathScreen;
         WinScreen winScreen;
+        Screen* currentScreen = nullptr;
     };
 }
-#endif

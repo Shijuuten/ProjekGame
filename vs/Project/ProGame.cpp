@@ -1,14 +1,12 @@
 #include "ProGame.h"
 
-Engine::ProGame::ProGame(Setting* setting) : Game(setting) {
+using namespace Engine;
+
+ProGame::ProGame(Setting* setting) : Game(setting) {
     screenState = ScreenState::MAIN_MENU;
-    currentScreen = nullptr;
 }
 
-Engine::ProGame::~ProGame() {}
-
-void Engine::ProGame::Init()
-{
+void ProGame::Init() {
     mainMenuScreen.Init(this);
     inGameScreen.Init(this);
     deathScreen.Init(this);
@@ -16,39 +14,43 @@ void Engine::ProGame::Init()
     currentScreen = &mainMenuScreen;
 }
 
-void Engine::ProGame::Update()
-{
-    if (screenState == ScreenState::MAIN_MENU) {
+void ProGame::Update() {
+    switch (screenState) {
+    case ScreenState::MAIN_MENU:
         currentScreen = &mainMenuScreen;
-    }
-    else if (screenState == ScreenState::IN_GAME) {
+        break;
+    case ScreenState::IN_GAME:
         currentScreen = &inGameScreen;
-    }
-    else if (screenState == ScreenState::DEATH) {
+        break;
+    case ScreenState::DEATH:
         currentScreen = &deathScreen;
-    }
-    else if (screenState == ScreenState::Win) {
+        break;
+    case ScreenState::WIN:
         currentScreen = &winScreen;
+        break;
     }
-    currentScreen->Update(this);
+
+    if (currentScreen) {
+        currentScreen->Update(this);
+    }
 }
 
-void Engine::ProGame::Render()
-{
-    currentScreen->Render(this);
+void ProGame::Render() {
+    if (currentScreen) {
+        currentScreen->Render(this);
+    }
 }
 
 int main(int argc, char** argv) {
-    Engine::Setting* setting = new Engine::Setting();
-    setting->windowTitle = "Platform Jump";
-    setting->screenWidth = 1366;
-    setting->screenHeight = 768;
-    setting->windowFlag = Engine::WindowFlag::FULLSCREEN;
-    setting->vsync = true;
-    Engine::Game* game = new Engine::ProGame(setting);
-    game->Run();
-    delete setting;
-    delete game;
+    Setting setting;
+    setting.windowTitle = "Platform Jump";
+    setting.screenWidth = 1366;
+    setting.screenHeight = 768;
+    setting.windowFlag = WindowFlag::FULLSCREEN;
+    setting.vsync = true;
+
+    ProGame game(&setting);
+    game.Run();
 
     return 0;
 }

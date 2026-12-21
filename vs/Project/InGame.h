@@ -1,5 +1,4 @@
-#ifndef INGAME_H
-#define INGAME_H
+#pragma once
 
 #include "Game.h"
 #include "Screen.h"
@@ -9,81 +8,63 @@
 #include "Music.h"
 #include "Sound.h"
 #include "Text.h"
+
 #include <vector>
+#include <GLM/glm.hpp>
 
 namespace Engine {
-	class InGame : public Screen {
-	public:
-		void Init(Game* game) override;
-		void Update(Game* game) override;
-		void Render(Game* game) override;
-	private:
-		Texture* dotTexture = NULL;
-		vector<Sprite*> pillar;
-		vector<Sprite*> platforms;
-		vector<Sprite*> platforms2;
-		vector<Sprite*> platforms3;
-		vector<Sprite*> platforms4;
-		vector<Sprite*> platforms5;
-		vector<Sprite*> platAtas;
-		vector<Sprite*> platAtas2;
-		vector<Sprite*> platAtas3;
-		vector<Sprite*> platAtas4;
-		vector<Sprite*> platAtas5;
-		vector<Sprite*> ground;
-		vector<Sprite*> ground2;
-		vector<Sprite*> ground3;
-		vector<Sprite*> ground4;
-		Sprite* monsterSprite = NULL;
-		Sprite* projectileSprite = NULL;
-		Sprite* Chara2 = NULL;
-		Sprite* death = NULL;
+    class InGame : public Screen {
+    public:
+        ~InGame() override;
 
-		Sprite* backgroundSprite = NULL;
-		Sprite* dotSprite1 = NULL;
-		Sprite* dotSprite2 = NULL;
-		Sprite* dotSprite3 = NULL;
-		Sprite* dotSprite4 = NULL;
+        void Init(Game* game) override;
+        void Update(Game* game) override;
+        void Render(Game* game) override;
 
-		Sprite* dotProject1 = NULL;
-		Sprite* dotProject2 = NULL;
-		Sprite* dotProject3 = NULL;
-		Sprite* dotProject4 = NULL;
+    private:
+        // Owned textures for cleanup
+        std::vector<Texture*> textures;
 
-		Music* music = NULL;
-		Sound* sound = NULL;
-		Sound* soundD = NULL;
-		Text* text = NULL;
-		float yVelocity = 0, gravity = 0;
-		bool jump = false, debug = false;
-		float mul = 1;
-		bool isProjectileActive = false;
+        // World objects
+        std::vector<Sprite*> solidPlatforms;
+        std::vector<glm::vec2> initialPlatformPositions;
 
-		glm::vec2 initialMonsterPos;
-		glm::vec2 initialChara2;
-		std::vector<glm::vec2> initialPlatformPositions;
-		std::vector<glm::vec2> initialPlatform2Positions;
-		std::vector<glm::vec2> initialPlatform3Positions;
-		std::vector<glm::vec2> initialPlatform4Positions;
-		std::vector<glm::vec2> initialPlatform5Positions;
-		std::vector<glm::vec2> initialPlatform6Positions;
-		std::vector<glm::vec2> initialPlatform7Positions;
-		std::vector<glm::vec2> initialPlatform8Positions;
-		std::vector<glm::vec2> initialPlatform9Positions;
-		std::vector<glm::vec2> initialPlatform10Positions;
-		std::vector<glm::vec2> initialPlatform11Positions;
-		std::vector<glm::vec2> initialPlatform12Positions;
-		std::vector<glm::vec2> initialPlatform13Positions;
-		std::vector<glm::vec2> initialPlatform14Positions;
-		std::vector<glm::vec2> initialPlatform15Positions;
+        Sprite* backgroundSprite = nullptr;
+        Sprite* monsterSprite = nullptr;
+        Sprite* projectileSprite = nullptr;
+        Sprite* goalSprite = nullptr; // previously Chara2
 
-		bool isMonsterDead = false;
+        // Debug bounding box dots
+        Sprite* debugGoalDots[4] = { nullptr, nullptr, nullptr, nullptr };
+        Sprite* debugProjDots[4] = { nullptr, nullptr, nullptr, nullptr };
 
-		glm::vec2 cameraPos;
-		float cameraSpeed;
+        // Audio & UI
+        Music* music = nullptr;
+        Sound* jumpSound = nullptr;
+        Sound* deathSound = nullptr;
+        Text* fpsText = nullptr;
 
-		void UpdateCamera();
-	};
+        // Gameplay state
+        glm::vec2 initialMonsterPos{ 0.0f };
+        glm::vec2 initialGoalPos{ 0.0f };
+        glm::vec2 cameraPos{ -100.0f, 0.0f };
+
+        float yVelocity = 0.0f;
+        float gravity = 0.0f;
+        bool isJumping = false;
+        bool isProjectileActive = false;
+        bool debug = false;
+
+        // Helpers
+        Texture* LoadTexture(const char* path);
+        Sprite* CreatePlatformSprite(Texture* texture, Game* game, const glm::vec2& pos, float width, float height);
+        void AddPyramid(Texture* texture, Game* game, const glm::vec2& start, int totalCount, float stepX, float stepY);
+        void AddHorizontalRow(Texture* texture, Game* game, const glm::vec2& start, int count, float spacingX, float width, float height);
+        bool IsCollidingWithPlatforms(Sprite* sprite) const;
+        void ResetLevel();
+        void UpdateCamera();
+        void ApplyCameraOffset(const glm::vec2& offset);
+        void UpdateDebugDots();
+        void Cleanup();
+    };
 }
-
-#endif

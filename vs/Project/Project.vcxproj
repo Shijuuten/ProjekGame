@@ -152,6 +152,7 @@
     <ClInclude Include="InGame.h" />
     <ClInclude Include="Input.h" />
     <ClInclude Include="MainMenuScreen.h" />
+    <ClInclude Include="MenuScreen.h" />
     <ClInclude Include="Music.h" />
     <ClInclude Include="ProGame.h" />
     <ClInclude Include="Quad.h" />
@@ -174,6 +175,7 @@
     <ClCompile Include="InGame.cpp" />
     <ClCompile Include="Input.cpp" />
     <ClCompile Include="MainMenuScreen.cpp" />
+    <ClCompile Include="MenuScreen.cpp" />
     <ClCompile Include="Music.cpp" />
     <ClCompile Include="ProGame.cpp" />
     <ClCompile Include="Quad.cpp" />

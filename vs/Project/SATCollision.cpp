@@ -1,81 +1,67 @@
+// SATCollision.cpp
 #include "SATCollision.h"
 
+using namespace Engine;
 
-bool Engine::SATCollision::CheckCollision(RectVertexArray& vecs_box1, RectVertexArray& vecs_box2)
-{
-	//prepare the normals
-	RectVertexArray normals_box1 = GetNormals(vecs_box1);
-	RectVertexArray normals_box2 = GetNormals(vecs_box2);
+bool SATCollision::CheckCollision(const RectVertexArray& box1, const RectVertexArray& box2) {
+    RectVertexArray normalsBox1 = GetNormals(box1);
+    RectVertexArray normalsBox2 = GetNormals(box2);
 
-	//results of P, Q
-	Result result_P1 = getMinMax(vecs_box1, normals_box1[1]);
-	Result result_P2 = getMinMax(vecs_box2, normals_box1[1]);
-	Result result_Q1 = getMinMax(vecs_box1, normals_box1[0]);
-	Result result_Q2 = getMinMax(vecs_box2, normals_box1[0]);
+    // Axes from box 1
+    ProjectionResult p1 = GetMinMax(box1, normalsBox1[1]);
+    ProjectionResult p2 = GetMinMax(box2, normalsBox1[1]);
+    ProjectionResult q1 = GetMinMax(box1, normalsBox1[0]);
+    ProjectionResult q2 = GetMinMax(box2, normalsBox1[0]);
 
-	//results of R, S
-	Result result_R1 = getMinMax(vecs_box1, normals_box2[1]);
-	Result result_R2 = getMinMax(vecs_box2, normals_box2[1]);
-	Result result_S1 = getMinMax(vecs_box1, normals_box2[0]);
-	Result result_S2 = getMinMax(vecs_box2, normals_box2[0]);
+    // Axes from box 2
+    ProjectionResult r1 = GetMinMax(box1, normalsBox2[1]);
+    ProjectionResult r2 = GetMinMax(box2, normalsBox2[1]);
+    ProjectionResult s1 = GetMinMax(box1, normalsBox2[0]);
+    ProjectionResult s2 = GetMinMax(box2, normalsBox2[0]);
 
-	bool separate_P = result_P1.max_proj < result_P2.min_proj || result_P2.max_proj < result_P1.min_proj;
-	bool separate_Q = result_Q1.max_proj < result_Q2.min_proj || result_Q2.max_proj < result_Q1.min_proj;
-	bool separate_R = result_R1.max_proj < result_R2.min_proj || result_R2.max_proj < result_R1.min_proj;
-	bool separate_S = result_S1.max_proj < result_S2.min_proj || result_S2.max_proj < result_S1.min_proj;
+    bool separateP = p1.maxProj < p2.minProj || p2.maxProj < p1.minProj;
+    bool separateQ = q1.maxProj < q2.minProj || q2.maxProj < q1.minProj;
+    bool separateR = r1.maxProj < r2.minProj || r2.maxProj < r1.minProj;
+    bool separateS = s1.maxProj < s2.minProj || s2.maxProj < s1.minProj;
 
-
-	return !(separate_P || separate_Q || separate_R || separate_S);
+    return !(separateP || separateQ || separateR || separateS);
 }
 
-Engine::Result Engine::SATCollision::getMinMax(RectVertexArray& vecs_box, vec2& axis)
-{
-	float min_proj_box = dotProduct(vecs_box[0], axis);
-	float min_dot_box = 1;
-	float max_proj_box = dotProduct(vecs_box[0], axis);
-	float max_dot_box = 1;
-	for (int j = 1; j < vecs_box.size(); j++) {
-		float curr_proj = dotProduct(vecs_box[j], axis);
-		//select the maximum projection on axis to corresponding box corners
-		if (min_proj_box > curr_proj) {
-			min_proj_box = curr_proj;
-			min_dot_box = j;
-		}                               
-		//select the minimum projection on axis to corresponding box corners
-		if (curr_proj > max_proj_box) {
-			max_proj_box = curr_proj;
-			max_dot_box = j;
-		}
-	}
+ProjectionResult SATCollision::GetMinMax(const RectVertexArray& box, const glm::vec2& axis) {
+    ProjectionResult res;
+    res.minProj = DotProduct(box[0], axis);
+    res.maxProj = res.minProj;
+    res.minIndex = 0;
+    res.maxIndex = 0;
 
-	Result res;
-	res.min_proj = min_proj_box;
-	res.max_proj = max_proj_box;
-	res.min_index = min_dot_box;
-	res.max_index = max_dot_box;
-	return res;
+    for (size_t i = 1; i < box.size(); ++i) {
+        float currProj = DotProduct(box[i], axis);
+        if (currProj < res.minProj) {
+            res.minProj = currProj;
+            res.minIndex = static_cast<int>(i);
+        }
+        if (currProj > res.maxProj) {
+            res.maxProj = currProj;
+            res.maxIndex = static_cast<int>(i);
+        }
+    }
+
+    return res;
 }
 
-RectVertexArray Engine::SATCollision::GetNormals(RectVertexArray& dots)
-{
-	RectVertexArray normals;
-	for (int i = 0; i < dots.size() - 1; i++) {
-		normals[i] = GetNormal(vec2(dots[i + 1].x - dots[i].x,
-			dots[i + 1].y - dots[i].y));
-	}
-
-	normals[dots.size() - 1] = GetNormal(vec2(dots[0].x - dots[dots.size() - 1].x,
-		dots[0].y - dots[dots.size() - 1].y));
-
-	return normals;
+RectVertexArray SATCollision::GetNormals(const RectVertexArray& corners) {
+    RectVertexArray normals;
+    for (size_t i = 0; i < corners.size() - 1; ++i) {
+        normals[i] = GetNormal(corners[i + 1] - corners[i]);
+    }
+    normals[corners.size() - 1] = GetNormal(corners[0] - corners[corners.size() - 1]);
+    return normals;
 }
 
-vec2 Engine::SATCollision::GetNormal(const vec2& v)
-{
-	return vec2(-v.y, v.x);
+glm::vec2 SATCollision::GetNormal(const glm::vec2& v) {
+    return glm::vec2(-v.y, v.x);
 }
 
-float Engine::SATCollision::dotProduct(const vec2& a, const vec2& b)
-{
-	return a.x * b.x + a.y * b.y;
+float SATCollision::DotProduct(const glm::vec2& a, const glm::vec2& b) {
+    return (a.x * b.x) + (a.y * b.y);
 }

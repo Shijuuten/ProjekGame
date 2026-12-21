@@ -1,22 +1,22 @@
+// BoundingBox.cpp
 #include "BoundingBox.h"
 
+using namespace Engine;
 
-bool Engine::BoundingBox::CollideWith(BoundingBox* other)
-{
-	return SATCollision::CheckCollision(this->GetVertices(), other->GetVertices());
+bool BoundingBox::CollideWith(const BoundingBox* other) const {
+    if (!other) {
+        return false;
+    }
+    return SATCollision::CheckCollision(vertices, other->vertices);
 }
 
-void Engine::BoundingBox::SetVertices(vec2 p1, vec2 p2, vec2 p3, vec2 p4)
-{
-	vertices[0] = p1;
-	vertices[1] = p2;
-	vertices[2] = p3;
-	vertices[3] = p4;
+void BoundingBox::SetVertices(const glm::vec2& p1, const glm::vec2& p2, const glm::vec2& p3, const glm::vec2& p4) {
+    vertices[0] = p1;
+    vertices[1] = p2;
+    vertices[2] = p3;
+    vertices[3] = p4;
 }
 
-
-RectVertexArray Engine::BoundingBox::GetVertices()
-{
-	return vertices;
+const RectVertexArray& BoundingBox::GetVertices() const {
+    return vertices;
 }
-

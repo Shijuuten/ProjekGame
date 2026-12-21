@@ -1,31 +1,35 @@
-#ifndef BUTTON_H
-#define BUTTON_H
+// Button.h
+#pragma once
 
 #include "Sprite.h"
 
-namespace Engine {
-	enum class ButtonState {
-		PRESS,
-		HOVER,
-		NORMAL
-	};
-	class Button
-	{
-	public:
-		Button(Sprite* sprite, string name);
-		~Button();
-		void Update(float deltaTime);
-		void Draw();
-		void SetPosition(float x, float y);
-		vec2 GetPosition();
-		ButtonState GetButtonState();
-		void SetButtonState(ButtonState state);
-		string GetButtonName();
-	private:
-		ButtonState state;
-		Sprite* sprite;
-		string name;
-	};
-}
+#include <string>
+#include <GLM/glm.hpp>
 
-#endif
+namespace Engine {
+    enum class ButtonState {
+        PRESS,
+        HOVER,
+        NORMAL
+    };
+
+    class Button {
+    public:
+        Button(Sprite* sprite, const std::string& name);
+        ~Button();
+
+        void Update(float deltaTime);
+        void Draw();
+        void SetPosition(float x, float y);
+        void SetButtonState(ButtonState state);
+
+        glm::vec2 GetPosition() const;
+        ButtonState GetButtonState() const;
+        const std::string& GetButtonName() const;
+
+    private:
+        ButtonState state = ButtonState::NORMAL;
+        Sprite* sprite = nullptr;
+        std::string name;
+    };
+}

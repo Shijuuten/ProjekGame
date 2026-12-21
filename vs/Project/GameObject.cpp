@@ -1,89 +1,72 @@
+// GameObject.cpp
 #include "GameObject.h"
 
-Engine::GameObject::GameObject(Sprite* sprite)
-{
-	this->sprite = sprite;
-	state = Engine::GameObjectState::DIE;
-	groundDur = 0;
-	groundTime = 3000;
+using namespace Engine;
+
+GameObject::GameObject(Sprite* sprite)
+    : sprite(sprite) {
 }
 
-Engine::GameObject::~GameObject()
-{
+void GameObject::Update(float deltaTime) {
+    if (state == GameObjectState::DIE || !sprite) {
+        return;
+    }
 
-}
+    float x = GetX();
+    float y = GetY();
+    float yVelocity = 0.07f;
 
-void Engine::GameObject::Update(float deltaTime)
-{
-	if (state == Engine::GameObjectState::DIE) {
-		return;
-	}
+    if (state == GameObjectState::SPAWN && y <= 0.0f) {
+        state = GameObjectState::GROUND;
+    }
 
-	float x = GetX();
-	float y = GetY();
-	float yVelocity = 0.07;
+    if (state == GameObjectState::GROUND) {
+        yVelocity = 0.0f;
+        if (groundDur >= groundTime) {
+            state = GameObjectState::DIE;
+            groundDur = 0.0f;
+        }
+        groundDur += deltaTime;
+    }
 
-	if (Engine::GameObjectState::SPAWN == state && y <= 0) {
-		state = Engine::GameObjectState::GROUND;
-	}
-
-	if (state == Engine::GameObjectState::GROUND) {
-		yVelocity = 0;
-		if (groundDur >= groundTime) {
-			state = Engine::GameObjectState::DIE;
-			groundDur = 0;
-		}
-		groundDur += deltaTime;
-	}
-
-	y -= yVelocity * deltaTime;
-	sprite->SetPosition(x, y);
-	sprite->Update(deltaTime);
-}
-
-void Engine::GameObject::Draw()
-{
-	if (state == Engine::GameObjectState::DIE) {
-		return;
-	}
-
-	sprite->Draw();
-}
-
-
-
-void Engine::GameObject::SetPosition(float x, float y)
-{
+    y -= yVelocity * deltaTime;
     sprite->SetPosition(x, y);
+    sprite->Update(deltaTime);
 }
 
-void Engine::GameObject::SetSpawn()
-{
-	this->state = Engine::GameObjectState::SPAWN;
+void GameObject::Draw() {
+    if (state == GameObjectState::DIE || !sprite) {
+        return;
+    }
+    sprite->Draw();
 }
 
-float Engine::GameObject::GetWidth()
-{
-	return sprite->GetScaleWidth();
+void GameObject::SetPosition(float x, float y) {
+    if (sprite) {
+        sprite->SetPosition(x, y);
+    }
 }
 
-float Engine::GameObject::GetHeight()
-{
-	return sprite->GetScaleHeight();
+void GameObject::SetSpawn() {
+    state = GameObjectState::SPAWN;
 }
 
-bool Engine::GameObject::IsDie()
-{
-	return Engine::GameObjectState::DIE == state;
+float GameObject::GetWidth() const {
+    return sprite ? sprite->GetScaleWidth() : 0.0f;
 }
 
-float Engine::GameObject::GetX()
-{
-	return sprite->GetPosition().x;
+float GameObject::GetHeight() const {
+    return sprite ? sprite->GetScaleHeight() : 0.0f;
 }
 
-float Engine::GameObject::GetY()
-{
-	return sprite->GetPosition().y;
+bool GameObject::IsDie() const {
+    return state == GameObjectState::DIE;
 }
 
+float GameObject::GetX() const {
+    return sprite ? sprite->GetPosition().x : 0.0f;
+}
+
+float GameObject::GetY() const {
+    return sprite ? sprite->GetPosition().y : 0.0f;
+}

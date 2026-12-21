@@ -1,25 +1,11 @@
-#ifndef DEATHSCREEN_H
-#define DEATHSCREEN_H
+// DeathScreen.h
+#pragma once
 
-#include "Screen.h"
-#include "Button.h"
-#include "Text.h"
-#include "Game.h"
-#include <vector>
+#include "MenuScreen.h"
 
 namespace Engine {
-    class DeathScreen : public Screen {
+    class DeathScreen : public MenuScreen {
     public:
         void Init(Game* game) override;
-        void Update(Game* game) override;
-        void Render(Game* game) override;
-    private:
-        int currentButtonIndex = 0;
-        std::vector<Button*> buttons;
-        Text* text;
-        Text* text2;
-        Sprite* BGSprite = NULL;
     };
 }
-
-#endif

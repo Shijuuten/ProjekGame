@@ -1,59 +1,61 @@
+// Button.cpp
 #include "Button.h"
 
-Engine::Button::Button(Sprite* sprite, string name)
-{
-	state = Engine::ButtonState::NORMAL;
-	this->sprite = sprite;
-	this->name = name;
+using namespace Engine;
+
+Button::Button(Sprite* sprite, const std::string& name)
+    : sprite(sprite), name(name) {
 }
 
-Engine::Button::~Button()
-{
-	delete sprite;
-	sprite = NULL;
+Button::~Button() {
+    delete sprite;
+    sprite = nullptr;
 }
 
-void Engine::Button::Update(float deltaTime)
-{
-	if (Engine::ButtonState::NORMAL == state) {
-		sprite->PlayAnim("normal");
-	}
-	else if (Engine::ButtonState::HOVER == state) {
-		sprite->PlayAnim("hover");
-	}
-	else if (Engine::ButtonState::PRESS == state) {
-		sprite->PlayAnim("press");
-	}
+void Button::Update(float deltaTime) {
+    if (!sprite) {
+        return;
+    }
 
-	sprite->Update(deltaTime);
+    switch (state) {
+    case ButtonState::NORMAL:
+        sprite->PlayAnim("normal");
+        break;
+    case ButtonState::HOVER:
+        sprite->PlayAnim("hover");
+        break;
+    case ButtonState::PRESS:
+        sprite->PlayAnim("press");
+        break;
+    }
+
+    sprite->Update(deltaTime);
 }
 
-void Engine::Button::Draw()
-{
-	sprite->Draw();
+void Button::Draw() {
+    if (sprite) {
+        sprite->Draw();
+    }
 }
 
-void Engine::Button::SetPosition(float x, float y)
-{
-	sprite->SetPosition(x, y);
+void Button::SetPosition(float x, float y) {
+    if (sprite) {
+        sprite->SetPosition(x, y);
+    }
 }
 
-Engine::ButtonState Engine::Button::GetButtonState()
-{
-	return state;
+ButtonState Button::GetButtonState() const {
+    return state;
 }
 
-void Engine::Button::SetButtonState(ButtonState state)
-{
-	this->state = state;
+void Button::SetButtonState(ButtonState newState) {
+    state = newState;
 }
 
-string Engine::Button::GetButtonName()
-{
-	return name;
+const std::string& Button::GetButtonName() const {
+    return name;
 }
 
-vec2 Engine::Button::GetPosition()
-{
-	return sprite->GetPosition();
+glm::vec2 Button::GetPosition() const {
+    return sprite ? sprite->GetPosition() : glm::vec2(0.0f);
 }
