@@ -93,6 +93,7 @@
       <WarningLevel>Level3</WarningLevel>
       <Optimization>Disabled</Optimization>
       <SDLCheck>true</SDLCheck>
+      <AdditionalIncludeDirectories>$(ProjectDir)src\Core;$(ProjectDir)src\Screens;$(ProjectDir)src\Objects;$(ProjectDir)src\Engine</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <AdditionalDependencies>SOIL.lib;SDL2.lib;SDL2_mixer.lib;SDL2_ttf.lib;SDL2main.lib;freetype.lib;glew32.lib;GLU32.lib;opengl32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
@@ -104,6 +105,7 @@
       <WarningLevel>Level3</WarningLevel>
       <Optimization>Disabled</Optimization>
       <SDLCheck>true</SDLCheck>
+      <AdditionalIncludeDirectories>$(ProjectDir)src\Core;$(ProjectDir)src\Screens;$(ProjectDir)src\Objects;$(ProjectDir)src\Engine</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <AdditionalDependencies>SDL2.lib;SDL2_mixer.lib;SDL2_ttf.lib;SDL2main.lib;glew32.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
@@ -117,6 +119,7 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
+      <AdditionalIncludeDirectories>$(ProjectDir)src\Core;$(ProjectDir)src\Screens;$(ProjectDir)src\Objects;$(ProjectDir)src\Engine</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
@@ -132,6 +135,7 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
+      <AdditionalIncludeDirectories>$(ProjectDir)src\Core;$(ProjectDir)src\Screens;$(ProjectDir)src\Objects;$(ProjectDir)src\Engine</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
@@ -140,55 +144,55 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <None Include="sprite.frag" />
-    <None Include="sprite.vert" />
-    <None Include="text.frag" />
-    <None Include="text.vert" />
+    <ClInclude Include="src\Core\Game.h" />
+    <ClInclude Include="src\Core\Input.h" />
+    <ClInclude Include="src\Core\ProGame.h" />
+    <ClInclude Include="src\Core\Screen.h" />
+    <ClInclude Include="src\Core\Setting.h" />
+    <ClInclude Include="src\Engine\Music.h" />
+    <ClInclude Include="src\Engine\Quad.h" />
+    <ClInclude Include="src\Engine\Shader.h" />
+    <ClInclude Include="src\Engine\Sound.h" />
+    <ClInclude Include="src\Engine\Sprite.h" />
+    <ClInclude Include="src\Engine\Text.h" />
+    <ClInclude Include="src\Engine\Texture.h" />
+    <ClInclude Include="src\Objects\BoundingBox.h" />
+    <ClInclude Include="src\Objects\Button.h" />
+    <ClInclude Include="src\Objects\GameObject.h" />
+    <ClInclude Include="src\Objects\SATCollision.h" />
+    <ClInclude Include="src\Screens\DeathScreen.h" />
+    <ClInclude Include="src\Screens\InGame.h" />
+    <ClInclude Include="src\Screens\MainMenuScreen.h" />
+    <ClInclude Include="src\Screens\MenuScreen.h" />
+    <ClInclude Include="src\Screens\WinScreen.h" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Button.h" />
-    <ClInclude Include="DeathScreen.h" />
-    <ClInclude Include="Game.h" />
-    <ClInclude Include="InGame.h" />
-    <ClInclude Include="Input.h" />
-    <ClInclude Include="MainMenuScreen.h" />
-    <ClInclude Include="MenuScreen.h" />
-    <ClInclude Include="Music.h" />
-    <ClInclude Include="ProGame.h" />
-    <ClInclude Include="Quad.h" />
-    <ClInclude Include="BoundingBox.h" />
-    <ClInclude Include="SATCollision.h" />
-    <ClInclude Include="Screen.h" />
-    <ClInclude Include="Setting.h" />
-    <ClInclude Include="Shader.h" />
-    <ClInclude Include="Sound.h" />
-    <ClInclude Include="Sprite.h" />
-    <ClInclude Include="Text.h" />
-    <ClInclude Include="Texture.h" />
-    <ClInclude Include="GameObject.h" />
-    <ClInclude Include="WinScreen.h" />
+    <ClCompile Include="src\Core\Game.cpp" />
+    <ClCompile Include="src\Core\Input.cpp" />
+    <ClCompile Include="src\Core\ProGame.cpp" />
+    <ClCompile Include="src\Core\Setting.cpp" />
+    <ClCompile Include="src\Engine\Music.cpp" />
+    <ClCompile Include="src\Engine\Quad.cpp" />
+    <ClCompile Include="src\Engine\Shader.cpp" />
+    <ClCompile Include="src\Engine\Sound.cpp" />
+    <ClCompile Include="src\Engine\Sprite.cpp" />
+    <ClCompile Include="src\Engine\Text.cpp" />
+    <ClCompile Include="src\Engine\Texture.cpp" />
+    <ClCompile Include="src\Objects\BoundingBox.cpp" />
+    <ClCompile Include="src\Objects\Button.cpp" />
+    <ClCompile Include="src\Objects\GameObject.cpp" />
+    <ClCompile Include="src\Objects\SATCollision.cpp" />
+    <ClCompile Include="src\Screens\DeathScreen.cpp" />
+    <ClCompile Include="src\Screens\InGame.cpp" />
+    <ClCompile Include="src\Screens\MainMenuScreen.cpp" />
+    <ClCompile Include="src\Screens\MenuScreen.cpp" />
+    <ClCompile Include="src\Screens\WinScreen.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Button.cpp" />
-    <ClCompile Include="DeathScreen.cpp" />
-    <ClCompile Include="Game.cpp" />
-    <ClCompile Include="InGame.cpp" />
-    <ClCompile Include="Input.cpp" />
-    <ClCompile Include="MainMenuScreen.cpp" />
-    <ClCompile Include="MenuScreen.cpp" />
-    <ClCompile Include="Music.cpp" />
-    <ClCompile Include="ProGame.cpp" />
-    <ClCompile Include="Quad.cpp" />
-    <ClCompile Include="BoundingBox.cpp" />
-    <ClCompile Include="SATCollision.cpp" />
-    <ClCompile Include="Setting.cpp" />
-    <ClCompile Include="Shader.cpp" />
-    <ClCompile Include="Sound.cpp" />
-    <ClCompile Include="Sprite.cpp" />
-    <ClCompile Include="Text.cpp" />
-    <ClCompile Include="Texture.cpp" />
-    <ClCompile Include="GameObject.cpp" />
-    <ClCompile Include="WinScreen.cpp" />
+    <None Include="Shaders\sprite.frag" />
+    <None Include="Shaders\sprite.vert" />
+    <None Include="Shaders\text.frag" />
+    <None Include="Shaders\text.vert" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

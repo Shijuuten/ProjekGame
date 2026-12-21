@@ -98,9 +98,9 @@ void InGame::Init(Game* game) {
     Cleanup();
 
     // Load shared platform textures once
-    Texture* pillarTex = LoadTexture("platNaik.png");
-    Texture* upperTex = LoadTexture("platAtas.png");
-    Texture* groundTex = LoadTexture("TilesAtas.png");
+    Texture* pillarTex = LoadTexture("assets/images/platNaik.png");
+    Texture* upperTex = LoadTexture("assets/images/platAtas.png");
+    Texture* groundTex = LoadTexture("assets/images/TilesAtas.png");
 
     // Pillar & pyramids
     AddPyramid(pillarTex, game, glm::vec2(2500.0f, -191.0f), 10, -300.0f, 64.0f); // pillar
@@ -122,12 +122,12 @@ void InGame::Init(Game* game) {
     AddHorizontalRow(groundTex, game, glm::vec2(7650.0f, 1.0f), 27, 150.0f, 150.0f, 64.0f);
 
     // Background
-    Texture* bgTex = LoadTexture("BGCloud.png");
+    Texture* bgTex = LoadTexture("assets/images/BGCloud.png");
     backgroundSprite = new Sprite(bgTex, game->GetDefaultSpriteShader(), game->GetDefaultQuad());
     backgroundSprite->SetSize(1920.0f, 1080.0f);
 
     // Player (monsterSprite)
-    Texture* monsterTex = LoadTexture("Chicken.png");
+    Texture* monsterTex = LoadTexture("assets/images/Chicken.png");
     monsterSprite = new Sprite(monsterTex, game->GetDefaultSpriteShader(), game->GetDefaultQuad());
     monsterSprite->SetPosition(0.0f, 66.0f);
     monsterSprite->SetNumXFrames(4);
@@ -141,7 +141,7 @@ void InGame::Init(Game* game) {
     initialMonsterPos = monsterSprite->GetPosition();
 
     // Projectile
-    Texture* projTex = LoadTexture("Flamme.png");
+    Texture* projTex = LoadTexture("assets/images/Flamme.png");
     projectileSprite = new Sprite(projTex, game->GetDefaultSpriteShader(), game->GetDefaultQuad());
     projectileSprite->SetPosition(100.0f, 5.0f);
     projectileSprite->SetNumXFrames(6);
@@ -155,7 +155,7 @@ void InGame::Init(Game* game) {
     );
 
     // Win goal building
-    Texture* goalTex = LoadTexture("building.png");
+    Texture* goalTex = LoadTexture("assets/images/building.png");
     goalSprite = new Sprite(goalTex, game->GetDefaultSpriteShader(), game->GetDefaultQuad());
     goalSprite->SetNumXFrames(5);
     goalSprite->SetNumYFrames(2);
@@ -173,7 +173,7 @@ void InGame::Init(Game* game) {
     initialGoalPos = goalSprite->GetPosition();
 
     // Debug dots
-    Texture* dotTex = LoadTexture("dot.png");
+    Texture* dotTex = LoadTexture("assets/images/dot.png");
     for (int i = 0; i < 4; ++i) {
         debugGoalDots[i] = new Sprite(dotTex, game->GetDefaultSpriteShader(), game->GetDefaultQuad());
         debugProjDots[i] = new Sprite(dotTex, game->GetDefaultSpriteShader(), game->GetDefaultQuad());
@@ -196,18 +196,18 @@ void InGame::Init(Game* game) {
     cameraPos = glm::vec2(-100.0f, 0.0f);
 
     // Audio
-    music = new Music("Music.ogg");
+    music = new Music("assets/audio/Music.ogg");
     music->SetVolume(50);
     music->Play(true);
 
-    jumpSound = new Sound("jump.wav");
+    jumpSound = new Sound("assets/audio/jump.wav");
     jumpSound->SetVolume(40);
 
-    deathSound = new Sound("Mine.wav");
+    deathSound = new Sound("assets/audio/Mine.wav");
     deathSound->SetVolume(40);
 
     // UI text
-    fpsText = new Text("lucon.ttf", 24, game->GetDefaultTextShader());
+    fpsText = new Text("assets/fonts/lucon.ttf", 24, game->GetDefaultTextShader());
     fpsText->SetScale(1.0f);
     fpsText->SetColor(255, 255, 255);
     fpsText->SetPosition(0.0f, 1080.0f - (fpsText->GetFontSize() * fpsText->GetScale()));

@@ -32,14 +32,14 @@ glm::mat4 Game::CreateDefaultProjection() {
 }
 
 Shader* Game::CreateDefaultSpriteShader() {
-    Shader* shader = new Shader("sprite.vert", "sprite.frag");
+    Shader* shader = new Shader("Shaders/sprite.vert", "Shaders/sprite.frag");
     shader->Use();
     shader->setMat4(defaultProjection, "projection");
     return shader;
 }
 
 Shader* Game::CreateDefaultTextShader() {
-    Shader* shader = new Shader("text.vert", "text.frag");
+    Shader* shader = new Shader("Shaders/text.vert", "Shaders/text.frag");
     shader->Use();
     shader->setMat4(defaultProjection, "projection");
     return shader;

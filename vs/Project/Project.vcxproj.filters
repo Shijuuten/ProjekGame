@@ -1,161 +1,165 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="Source Files">
-      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
-      <Extensions>cpp;c;cc;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
-    </Filter>
-    <Filter Include="Header Files">
-      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
-      <Extensions>h;hh;hpp;hxx;hm;inl;inc;xsd</Extensions>
-    </Filter>
-    <Filter Include="Demo Files">
-      <UniqueIdentifier>{34b4a4c9-782e-4ce9-bfa3-88e3da53d66a}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Shader Files">
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
+    <Filter Include="src">
+      <UniqueIdentifier>{fcebbea9-e6d3-4924-ae77-62fcf5e57bb3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\Engine">
+      <UniqueIdentifier>{4342711b-0c3d-449e-93c9-10eb9516f396}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\Objects">
+      <UniqueIdentifier>{1cb72133-0e1f-43f9-b34b-d33a1a65bd52}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\Screens">
+      <UniqueIdentifier>{cbaceb14-ff9c-4858-85a6-3a37ac3d0a32}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\Core">
+      <UniqueIdentifier>{56b1f722-d46d-433e-8f5e-6d4285570ab8}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
-    <None Include="sprite.frag">
-      <Filter>Shader Files</Filter>
-    </None>
-    <None Include="sprite.vert">
-      <Filter>Shader Files</Filter>
-    </None>
-    <None Include="text.frag">
-      <Filter>Shader Files</Filter>
-    </None>
-    <None Include="text.vert">
-      <Filter>Shader Files</Filter>
-    </None>
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="Shader.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="src\Core\Game.h">
+      <Filter>src\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Game.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="src\Core\Input.h">
+      <Filter>src\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Input.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="src\Core\ProGame.h">
+      <Filter>src\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Setting.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="src\Core\Screen.h">
+      <Filter>src\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Texture.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="src\Core\Setting.h">
+      <Filter>src\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Sprite.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="src\Screens\DeathScreen.h">
+      <Filter>src\Screens</Filter>
     </ClInclude>
-    <ClInclude Include="Quad.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="src\Screens\InGame.h">
+      <Filter>src\Screens</Filter>
     </ClInclude>
-    <ClInclude Include="BoundingBox.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="src\Screens\MainMenuScreen.h">
+      <Filter>src\Screens</Filter>
     </ClInclude>
-    <ClInclude Include="Music.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="src\Screens\MenuScreen.h">
+      <Filter>src\Screens</Filter>
     </ClInclude>
-    <ClInclude Include="Sound.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="src\Screens\WinScreen.h">
+      <Filter>src\Screens</Filter>
     </ClInclude>
-    <ClInclude Include="Text.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="src\Objects\BoundingBox.h">
+      <Filter>src\Objects</Filter>
     </ClInclude>
-    <ClInclude Include="SATCollision.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="src\Objects\Button.h">
+      <Filter>src\Objects</Filter>
     </ClInclude>
-    <ClInclude Include="GameObject.h">
-      <Filter>Demo Files</Filter>
+    <ClInclude Include="src\Objects\GameObject.h">
+      <Filter>src\Objects</Filter>
     </ClInclude>
-    <ClInclude Include="Button.h">
-      <Filter>Demo Files</Filter>
+    <ClInclude Include="src\Objects\SATCollision.h">
+      <Filter>src\Objects</Filter>
     </ClInclude>
-    <ClInclude Include="ProGame.h">
-      <Filter>Demo Files</Filter>
+    <ClInclude Include="src\Engine\Music.h">
+      <Filter>src\Engine</Filter>
     </ClInclude>
-    <ClInclude Include="MainMenuScreen.h">
-      <Filter>Demo Files</Filter>
+    <ClInclude Include="src\Engine\Quad.h">
+      <Filter>src\Engine</Filter>
     </ClInclude>
-    <ClInclude Include="InGame.h">
-      <Filter>Demo Files</Filter>
+    <ClInclude Include="src\Engine\Shader.h">
+      <Filter>src\Engine</Filter>
     </ClInclude>
-    <ClInclude Include="DeathScreen.h">
-      <Filter>Demo Files</Filter>
+    <ClInclude Include="src\Engine\Sound.h">
+      <Filter>src\Engine</Filter>
     </ClInclude>
-    <ClInclude Include="Screen.h">
-      <Filter>Demo Files</Filter>
+    <ClInclude Include="src\Engine\Sprite.h">
+      <Filter>src\Engine</Filter>
     </ClInclude>
-    <ClInclude Include="WinScreen.h">
-      <Filter>Demo Files</Filter>
+    <ClInclude Include="src\Engine\Text.h">
+      <Filter>src\Engine</Filter>
     </ClInclude>
-    <ClInclude Include="MenuScreen.h">
-      <Filter>Demo Files</Filter>
+    <ClInclude Include="src\Engine\Texture.h">
+      <Filter>src\Engine</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Shader.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\Core\Game.cpp">
+      <Filter>src\Core</Filter>
     </ClCompile>
-    <ClCompile Include="Game.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\Core\Input.cpp">
+      <Filter>src\Core</Filter>
     </ClCompile>
-    <ClCompile Include="Input.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\Core\ProGame.cpp">
+      <Filter>src\Core</Filter>
     </ClCompile>
-    <ClCompile Include="Setting.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\Core\Setting.cpp">
+      <Filter>src\Core</Filter>
     </ClCompile>
-    <ClCompile Include="Texture.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\Screens\DeathScreen.cpp">
+      <Filter>src\Screens</Filter>
     </ClCompile>
-    <ClCompile Include="Sprite.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\Screens\InGame.cpp">
+      <Filter>src\Screens</Filter>
     </ClCompile>
-    <ClCompile Include="Quad.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\Screens\MainMenuScreen.cpp">
+      <Filter>src\Screens</Filter>
     </ClCompile>
-    <ClCompile Include="BoundingBox.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\Screens\MenuScreen.cpp">
+      <Filter>src\Screens</Filter>
     </ClCompile>
-    <ClCompile Include="Music.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\Screens\WinScreen.cpp">
+      <Filter>src\Screens</Filter>
     </ClCompile>
-    <ClCompile Include="Sound.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\Objects\BoundingBox.cpp">
+      <Filter>src\Objects</Filter>
     </ClCompile>
-    <ClCompile Include="Text.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\Objects\Button.cpp">
+      <Filter>src\Objects</Filter>
     </ClCompile>
-    <ClCompile Include="SATCollision.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\Objects\GameObject.cpp">
+      <Filter>src\Objects</Filter>
     </ClCompile>
-    <ClCompile Include="GameObject.cpp">
-      <Filter>Demo Files</Filter>
+    <ClCompile Include="src\Objects\SATCollision.cpp">
+      <Filter>src\Objects</Filter>
     </ClCompile>
-    <ClCompile Include="Button.cpp">
-      <Filter>Demo Files</Filter>
+    <ClCompile Include="src\Engine\Music.cpp">
+      <Filter>src\Engine</Filter>
     </ClCompile>
-    <ClCompile Include="ProGame.cpp">
-      <Filter>Demo Files</Filter>
+    <ClCompile Include="src\Engine\Quad.cpp">
+      <Filter>src\Engine</Filter>
     </ClCompile>
-    <ClCompile Include="MainMenuScreen.cpp">
-      <Filter>Demo Files</Filter>
+    <ClCompile Include="src\Engine\Shader.cpp">
+      <Filter>src\Engine</Filter>
     </ClCompile>
-    <ClCompile Include="InGame.cpp">
-      <Filter>Demo Files</Filter>
+    <ClCompile Include="src\Engine\Sound.cpp">
+      <Filter>src\Engine</Filter>
     </ClCompile>
-    <ClCompile Include="DeathScreen.cpp">
-      <Filter>Demo Files</Filter>
+    <ClCompile Include="src\Engine\Sprite.cpp">
+      <Filter>src\Engine</Filter>
     </ClCompile>
-    <ClCompile Include="WinScreen.cpp">
-      <Filter>Demo Files</Filter>
+    <ClCompile Include="src\Engine\Text.cpp">
+      <Filter>src\Engine</Filter>
     </ClCompile>
-    <ClCompile Include="MenuScreen.cpp">
-      <Filter>Demo Files</Filter>
+    <ClCompile Include="src\Engine\Texture.cpp">
+      <Filter>src\Engine</Filter>
     </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Shaders\sprite.frag">
+      <Filter>Shader Files</Filter>
+    </None>
+    <None Include="Shaders\sprite.vert">
+      <Filter>Shader Files</Filter>
+    </None>
+    <None Include="Shaders\text.frag">
+      <Filter>Shader Files</Filter>
+    </None>
+    <None Include="Shaders\text.vert">
+      <Filter>Shader Files</Filter>
+    </None>
   </ItemGroup>
 </Project>
