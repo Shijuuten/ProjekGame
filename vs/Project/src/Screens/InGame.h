@@ -13,6 +13,25 @@
 #include <GLM/glm.hpp>
 
 namespace Engine {
+
+    struct Projectile {
+        Sprite* sprite = nullptr;
+        int direction = 1;
+        float spawnX = 0.0f;
+    };
+
+    struct Enemy {
+        Sprite* sprite = nullptr;
+        float minX = 0.0f;
+        float maxX = 0.0f;
+        float speed = 0.12f;
+        int direction = 1; // 1 = kanan, -1 = kiri
+        bool alive = true;
+        glm::vec2 initialPos = glm::vec2(0.0f);
+        float initialMinX = 0.0f;
+        float initialMaxX = 0.0f;
+    };
+
     class InGame : public Screen {
     public:
         ~InGame() override;
@@ -29,10 +48,29 @@ namespace Engine {
         std::vector<Sprite*> solidPlatforms;
         std::vector<glm::vec2> initialPlatformPositions;
 
-        Sprite* backgroundSprite = nullptr;
+        Sprite* backgroundSprites[2] = { nullptr, nullptr };
+        float bgScrollX = 0.0f;
         Sprite* monsterSprite = nullptr;
-        Sprite* projectileSprite = nullptr;
-        Sprite* goalSprite = nullptr; // previously Chara2
+        Sprite* goalSprite = nullptr;
+        Texture* projectileTexture = nullptr;
+        std::vector<Projectile> projectiles;
+        float attackCooldown = 0.0f;
+
+        struct ParallaxLayer {
+            Sprite* sprites[2] = { nullptr, nullptr };
+            float scrollX = 0.0f;
+            float factor = 0.2f;
+        };
+
+        ParallaxLayer bgLayers[3]; // 0: Awan, 1: Bukit, 2: Semak
+
+        std::vector<Enemy> enemies;
+        Texture* enemyIdle2Tex = nullptr;
+        Texture* enemyMonsterTex = nullptr;
+
+        void AddEnemy(Texture* tex, Game* game, const glm::vec2& pos, int xFrames, int yFrames,
+            int animStart, int animEnd, float scale, float patrolRange, float speed);
+        void UpdateEnemies(float dt);
 
         // Debug bounding box dots
         Sprite* debugGoalDots[4] = { nullptr, nullptr, nullptr, nullptr };
@@ -65,6 +103,8 @@ namespace Engine {
         void UpdateCamera();
         void ApplyCameraOffset(const glm::vec2& offset);
         void UpdateDebugDots();
+        void SpawnProjectile(Game* game);
+        void UpdateProjectiles(float dt);
         void Cleanup();
     };
 }

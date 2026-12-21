@@ -1,5 +1,7 @@
 #include "InGame.h"
-
+#include "Game.h"
+#include "Setting.h"
+#include <cmath>
 #include <string>
 
 using namespace Engine;
@@ -13,10 +15,31 @@ void InGame::Cleanup() {
     solidPlatforms.clear();
     initialPlatformPositions.clear();
 
-    delete backgroundSprite; backgroundSprite = nullptr;
-    delete monsterSprite;    monsterSprite = nullptr;
-    delete projectileSprite; projectileSprite = nullptr;
-    delete goalSprite;       goalSprite = nullptr;
+    for (int layer = 0; layer < 3; ++layer) {
+        for (int i = 0; i < 2; ++i) {
+            delete bgLayers[layer].sprites[i];
+            bgLayers[layer].sprites[i] = nullptr;
+        }
+    }
+
+    delete monsterSprite;
+    monsterSprite = nullptr;
+
+    for (Enemy& e : enemies) {
+        delete e.sprite;
+    }
+    enemies.clear();
+    enemyIdle2Tex = nullptr;   // dimiliki oleh vector `textures`
+    enemyMonsterTex = nullptr; // dimiliki oleh vector `textures`
+
+    for (Projectile& p : projectiles) {
+        delete p.sprite;
+    }
+    projectiles.clear();
+    projectileTexture = nullptr; // dimiliki oleh vector `textures`
+
+    delete goalSprite;
+    goalSprite = nullptr;
 
     for (int i = 0; i < 4; ++i) {
         delete debugGoalDots[i]; debugGoalDots[i] = nullptr;
@@ -86,8 +109,25 @@ void InGame::ResetLevel() {
     goalSprite->SetPosition(initialGoalPos.x, initialGoalPos.y);
     yVelocity = 0.0f;
     isJumping = false;
-    isProjectileActive = false;
-    projectileSprite->SetPosition(-100.0f, -100.0f);
+
+    for (int layer = 0; layer < 3; ++layer) {
+        bgLayers[layer].scrollX = 0.0f;
+    }
+
+    for (Enemy& e : enemies) {
+        e.alive = true;
+        e.direction = 1;
+        e.minX = e.initialMinX;
+        e.maxX = e.initialMaxX;
+        e.sprite->SetPosition(e.initialPos.x, e.initialPos.y);
+        e.sprite->SetFlipHorizontal(false);
+    }
+
+    for (Projectile& p : projectiles) {
+        delete p.sprite;
+    }
+    projectiles.clear();
+    attackCooldown = 0.0f;
 
     for (size_t i = 0; i < solidPlatforms.size(); ++i) {
         solidPlatforms[i]->SetPosition(initialPlatformPositions[i].x, initialPlatformPositions[i].y);
@@ -104,11 +144,11 @@ void InGame::Init(Game* game) {
 
     // Pillar & pyramids
     AddPyramid(pillarTex, game, glm::vec2(2500.0f, -191.0f), 10, -300.0f, 64.0f); // pillar
-    AddPyramid(pillarTex, game, glm::vec2(7440.0f, -191.0f), 10, -64.0f, 64.0f); // left falling pyramid
-    AddPyramid(pillarTex, game, glm::vec2(7650.0f, -191.0f), 10, 64.0f, 64.0f); // right falling pyramid
-    AddPyramid(pillarTex, game, glm::vec2(6700.0f, -191.0f), 10, 64.0f, 64.0f); // right pyramid
-    AddPyramid(pillarTex, game, glm::vec2(6500.0f, -191.0f), 10, -64.0f, 64.0f); // left pyramid
-    AddPyramid(pillarTex, game, glm::vec2(9800.0f, 0.0f), 28, -64.0f, 64.0f); // ending pyramid
+    AddPyramid(pillarTex, game, glm::vec2(7440.0f, -191.0f), 10, -64.0f, 64.0f);  // left falling pyramid
+    AddPyramid(pillarTex, game, glm::vec2(7650.0f, -191.0f), 10, 64.0f, 64.0f);   // right falling pyramid
+    AddPyramid(pillarTex, game, glm::vec2(6700.0f, -191.0f), 10, 64.0f, 64.0f);   // right pyramid
+    AddPyramid(pillarTex, game, glm::vec2(6500.0f, -191.0f), 10, -64.0f, 64.0f);  // left pyramid
+    AddPyramid(pillarTex, game, glm::vec2(9800.0f, 0.0f), 28, -64.0f, 64.0f);     // ending pyramid
 
     // Upper path
     AddHorizontalRow(upperTex, game, glm::vec2(2750.0f, 450.0f), 10, 120.0f, 64.0f, 64.0f);
@@ -121,10 +161,24 @@ void InGame::Init(Game* game) {
     AddHorizontalRow(groundTex, game, glm::vec2(5250.0f, 1.0f), 15, 150.0f, 150.0f, 64.0f);
     AddHorizontalRow(groundTex, game, glm::vec2(7650.0f, 1.0f), 27, 150.0f, 150.0f, 64.0f);
 
-    // Background
-    Texture* bgTex = LoadTexture("assets/images/BGCloud.png");
-    backgroundSprite = new Sprite(bgTex, game->GetDefaultSpriteShader(), game->GetDefaultQuad());
-    backgroundSprite->SetSize(1920.0f, 1080.0f);
+    // Parallax Background (3 layers)
+    const char* bgPaths[3] = {
+        "assets/images/BGCloud.png",      // Ganti ke "assets/images/bg.png" jika ingin langit terang
+        "assets/images/Layer_Tengah.png",
+        "assets/images/Layer_Depan.png"
+    };
+    const float bgFactors[3] = { 0.15f, 0.35f, 0.6f }; // makin depan, makin cepat
+
+    for (int layer = 0; layer < 3; ++layer) {
+        Texture* bgTex = LoadTexture(bgPaths[layer]);
+        bgLayers[layer].factor = bgFactors[layer];
+        bgLayers[layer].scrollX = 0.0f;
+        for (int i = 0; i < 2; ++i) {
+            bgLayers[layer].sprites[i] = new Sprite(bgTex, game->GetDefaultSpriteShader(), game->GetDefaultQuad());
+            bgLayers[layer].sprites[i]->SetSize(1920.0f, 1080.0f);
+            bgLayers[layer].sprites[i]->SetPosition(i * 1920.0f, 0.0f);
+        }
+    }
 
     // Player (monsterSprite)
     Texture* monsterTex = LoadTexture("assets/images/Chicken.png");
@@ -140,19 +194,19 @@ void InGame::Init(Game* game) {
     monsterSprite->AddAnimation("die", 0, 14);
     initialMonsterPos = monsterSprite->GetPosition();
 
-    // Projectile
-    Texture* projTex = LoadTexture("assets/images/Flamme.png");
-    projectileSprite = new Sprite(projTex, game->GetDefaultSpriteShader(), game->GetDefaultQuad());
-    projectileSprite->SetPosition(100.0f, 5.0f);
-    projectileSprite->SetNumXFrames(6);
-    projectileSprite->SetNumYFrames(1);
-    projectileSprite->SetAnimationDuration(90);
-    projectileSprite->SetScale(5.0f);
-    projectileSprite->AddAnimation("Idle-1", 0, 5);
-    projectileSprite->SetBoundingBoxSize(
-        projectileSprite->GetScaleWidth() - (25.0f * projectileSprite->GetScale()),
-        projectileSprite->GetScaleHeight() - (10.0f * projectileSprite->GetScale())
-    );
+    // Projectile texture (sprite dibuat dinamis saat menembak)
+    projectileTexture = LoadTexture("assets/images/Flamme.png");
+    attackCooldown = 0.0f;
+
+    // Enemies
+    enemyIdle2Tex = LoadTexture("assets/images/idle2.png");
+    enemyMonsterTex = LoadTexture("assets/images/monster.png");
+
+    // AddEnemy(tex, game, pos, xFrames, yFrames, animStart, animEnd, scale, patrolRange, speed)
+    AddEnemy(enemyMonsterTex, game, glm::vec2(900.0f, 66.0f), 6, 3, 6, 11, 2.0f, 250.0f, 0.10f);
+    AddEnemy(enemyIdle2Tex, game, glm::vec2(1700.0f, 66.0f), 5, 2, 0, 0, 2.0f, 300.0f, 0.14f);
+    AddEnemy(enemyMonsterTex, game, glm::vec2(4300.0f, 614.0f), 6, 3, 6, 11, 2.0f, 250.0f, 0.10f);
+    AddEnemy(enemyIdle2Tex, game, glm::vec2(5600.0f, 464.0f), 5, 2, 0, 0, 2.0f, 200.0f, 0.14f);
 
     // Win goal building
     Texture* goalTex = LoadTexture("assets/images/building.png");
@@ -197,14 +251,14 @@ void InGame::Init(Game* game) {
 
     // Audio
     music = new Music("assets/audio/Music.ogg");
-    music->SetVolume(50);
+    music->SetVolume(30);
     music->Play(true);
 
     jumpSound = new Sound("assets/audio/jump.wav");
     jumpSound->SetVolume(40);
 
     deathSound = new Sound("assets/audio/Mine.wav");
-    deathSound->SetVolume(40);
+    deathSound->SetVolume(100);
 
     // UI text
     fpsText = new Text("assets/fonts/lucon.ttf", 24, game->GetDefaultTextShader());
@@ -214,7 +268,99 @@ void InGame::Init(Game* game) {
 
     game->SetBackgroundColor(0, 0, 0);
     debug = false;
-    isProjectileActive = false;
+}
+
+void InGame::SpawnProjectile(Game* game) {
+    if (!projectileTexture || !monsterSprite) {
+        return;
+    }
+
+    Sprite* sprite = new Sprite(projectileTexture, game->GetDefaultSpriteShader(), game->GetDefaultQuad());
+    glm::vec2 mPos = monsterSprite->GetPosition();
+    int direction = monsterSprite->IsFlipHorizontal() ? -1 : 1;
+
+    sprite->SetPosition(mPos.x, mPos.y);
+    sprite->SetNumXFrames(6);
+    sprite->SetNumYFrames(1);
+    sprite->SetAnimationDuration(90);
+    sprite->SetScale(5.0f);
+    sprite->SetFlipHorizontal(direction < 0);
+    sprite->AddAnimation("Idle-1", 0, 5);
+    sprite->PlayAnim("Idle-1");
+    sprite->SetBoundingBoxSize(
+        sprite->GetScaleWidth() - (25.0f * sprite->GetScale()),
+        sprite->GetScaleHeight() - (10.0f * sprite->GetScale())
+    );
+
+    projectiles.push_back({ sprite, direction, mPos.x });
+}
+
+void InGame::UpdateProjectiles(float dt) {
+    constexpr float projectileSpeed = 0.5f;
+    constexpr float maxRange = 1000.0f;
+
+    for (auto it = projectiles.begin(); it != projectiles.end(); ) {
+        glm::vec2 pPos = it->sprite->GetPosition();
+        pPos.x += projectileSpeed * it->direction * dt;
+        it->sprite->SetPosition(pPos.x, pPos.y);
+        it->sprite->Update(dt);
+
+        if (std::abs(pPos.x - it->spawnX) > maxRange) {
+            delete it->sprite;
+            it = projectiles.erase(it);
+        }
+        else {
+            ++it;
+        }
+    }
+}
+
+void InGame::AddEnemy(Texture* tex, Game* game, const glm::vec2& pos, int xFrames, int yFrames,
+    int animStart, int animEnd, float scale, float patrolRange, float speed) {
+    Sprite* sprite = new Sprite(tex, game->GetDefaultSpriteShader(), game->GetDefaultQuad());
+    sprite->SetPosition(pos.x, pos.y);
+    sprite->SetNumXFrames(xFrames);
+    sprite->SetNumYFrames(yFrames);
+    sprite->SetAnimationDuration(120);
+    sprite->SetScale(scale);
+    sprite->AddAnimation("walk", animStart, animEnd);
+    sprite->PlayAnim("walk");
+
+    Enemy e;
+    e.sprite = sprite;
+    e.minX = pos.x - patrolRange;
+    e.maxX = pos.x + patrolRange;
+    e.speed = speed;
+    e.direction = 1;
+    e.alive = true;
+    e.initialPos = pos;
+    e.initialMinX = e.minX;
+    e.initialMaxX = e.maxX;
+
+    enemies.push_back(e);
+}
+
+void InGame::UpdateEnemies(float dt) {
+    for (Enemy& e : enemies) {
+        if (!e.alive) continue;
+
+        glm::vec2 pos = e.sprite->GetPosition();
+        pos.x += e.speed * e.direction * dt;
+
+        if (pos.x <= e.minX) {
+            pos.x = e.minX;
+            e.direction = 1;
+            e.sprite->SetFlipHorizontal(false);
+        }
+        else if (pos.x >= e.maxX) {
+            pos.x = e.maxX;
+            e.direction = -1;
+            e.sprite->SetFlipHorizontal(true);
+        }
+
+        e.sprite->SetPosition(pos.x, pos.y);
+        e.sprite->Update(dt);
+    }
 }
 
 void InGame::UpdateCamera() {
@@ -230,7 +376,17 @@ void InGame::UpdateCamera() {
 }
 
 void InGame::ApplyCameraOffset(const glm::vec2& offset) {
-    backgroundSprite->SetPosition(offset.x, offset.y);
+    constexpr float bgWidth = 1920.0f;
+    for (int layer = 0; layer < 3; ++layer) {
+        ParallaxLayer& l = bgLayers[layer];
+        l.scrollX += offset.x * l.factor;
+        l.scrollX = std::fmod(l.scrollX, bgWidth);
+        if (l.scrollX > 0.0f) {
+            l.scrollX -= bgWidth;
+        }
+        l.sprites[0]->SetPosition(l.scrollX, 0.0f);
+        l.sprites[1]->SetPosition(l.scrollX + bgWidth, 0.0f);
+    }
 
     for (Sprite* s : solidPlatforms) {
         glm::vec2 pos = s->GetPosition();
@@ -240,8 +396,18 @@ void InGame::ApplyCameraOffset(const glm::vec2& offset) {
     glm::vec2 mPos = monsterSprite->GetPosition();
     monsterSprite->SetPosition(mPos.x + offset.x, mPos.y + offset.y);
 
-    glm::vec2 pPos = projectileSprite->GetPosition();
-    projectileSprite->SetPosition(pPos.x + offset.x, pPos.y + offset.y);
+    for (Enemy& e : enemies) {
+        glm::vec2 ePos = e.sprite->GetPosition();
+        e.sprite->SetPosition(ePos.x + offset.x, ePos.y + offset.y);
+        e.minX += offset.x;
+        e.maxX += offset.x;
+    }
+
+    for (Projectile& p : projectiles) {
+        glm::vec2 pPos = p.sprite->GetPosition();
+        p.sprite->SetPosition(pPos.x + offset.x, pPos.y + offset.y);
+        p.spawnX += offset.x;
+    }
 
     glm::vec2 gPos = goalSprite->GetPosition();
     goalSprite->SetPosition(gPos.x + offset.x, gPos.y + offset.y);
@@ -249,17 +415,22 @@ void InGame::ApplyCameraOffset(const glm::vec2& offset) {
 
 void InGame::UpdateDebugDots() {
     BoundingBox* goalBB = goalSprite->GetBoundingBox();
-    BoundingBox* projBB = projectileSprite->GetBoundingBox();
 
     for (int i = 0; i < 4; ++i) {
         debugGoalDots[i]->SetPosition(
             goalBB->GetVertices()[i].x - (0.5f * debugGoalDots[i]->GetScaleWidth()),
             goalBB->GetVertices()[i].y - (0.5f * debugGoalDots[i]->GetScaleHeight())
         );
-        debugProjDots[i]->SetPosition(
-            projBB->GetVertices()[i].x - (0.5f * debugProjDots[i]->GetScaleWidth()),
-            projBB->GetVertices()[i].y - (0.5f * debugProjDots[i]->GetScaleHeight())
-        );
+    }
+
+    if (!projectiles.empty()) {
+        BoundingBox* projBB = projectiles.front().sprite->GetBoundingBox();
+        for (int i = 0; i < 4; ++i) {
+            debugProjDots[i]->SetPosition(
+                projBB->GetVertices()[i].x - (0.5f * debugProjDots[i]->GetScaleWidth()),
+                projBB->GetVertices()[i].y - (0.5f * debugProjDots[i]->GetScaleHeight())
+            );
+        }
     }
 }
 
@@ -295,6 +466,11 @@ void InGame::Update(Game* game) {
         monsterSprite->SetFlipHorizontal(true);
     }
 
+    // Batasi karakter agar tidak keluar dari sisi kiri layar
+    if (x < 0.0f) {
+        x = 0.0f;
+    }
+
     monsterSprite->SetPosition(x, y);
     if (IsCollidingWithPlatforms(monsterSprite)) {
         x = oldPos.x;
@@ -302,9 +478,10 @@ void InGame::Update(Game* game) {
     }
 
     // Jump & vertical movement
+    float ratio = dt / 16.7f;
+    gravity = 0.12f * ratio;
+
     if (input->IsKeyPressed("Jump") && !isJumping) {
-        float ratio = dt / 16.7f;
-        gravity = 0.12f * ratio;
         yVelocity = 1.8f;
         isJumping = true;
         jumpSound->Play(false);
@@ -329,50 +506,69 @@ void InGame::Update(Game* game) {
     }
 
     // Attack / projectile
-    if (input->IsKeyPressed("Attack") && !isProjectileActive) {
-        monsterSprite->PlayAnim("attack");
-        isProjectileActive = true;
-        glm::vec2 mPos = monsterSprite->GetPosition();
-        projectileSprite->SetPosition(mPos.x, mPos.y);
-    }
-
-    if (isProjectileActive) {
-        glm::vec2 pPos = projectileSprite->GetPosition();
-        int direction = monsterSprite->IsFlipHorizontal() ? -1 : 1;
-        pPos.x += 0.5f * direction * dt;
-
-        float maxX = 1920.0f - projectileSprite->GetScaleWidth();
-        if (pPos.x > maxX || pPos.x < 0.0f) {
-            isProjectileActive = false;
-        }
-
-        projectileSprite->Update(dt);
-        projectileSprite->SetPosition(pPos.x, pPos.y);
-        projectileSprite->PlayAnim("Idle-1");
-    }
-    else {
-        projectileSprite->SetPosition(-100.0f, -100.0f);
+    if (attackCooldown > 0.0f) {
+        attackCooldown -= dt;
     }
 
     if (input->IsKeyPressed("Attack")) {
         monsterSprite->PlayAnim("attack");
+        if (attackCooldown <= 0.0f) {
+            SpawnProjectile(game);
+            attackCooldown = 600.0f; // jeda 0,6 detik agar tidak menumpuk
+        }
     }
-    if (input->IsKeyReleased("Attack")) {
-        projectileSprite->PlayAnim("Idle");
+
+    UpdateProjectiles(dt);
+    UpdateEnemies(dt);
+
+    // Tabrakan proyektil dengan musuh
+    for (auto it = projectiles.begin(); it != projectiles.end(); ) {
+        bool hitEnemy = false;
+        BoundingBox* pBB = it->sprite->GetBoundingBox();
+
+        for (Enemy& e : enemies) {
+            if (!e.alive) continue;
+            if (pBB->CollideWith(e.sprite->GetBoundingBox())) {
+                e.alive = false;
+                hitEnemy = true;
+                break;
+            }
+        }
+
+        if (hitEnemy) {
+            delete it->sprite;
+            it = projectiles.erase(it);
+        }
+        else {
+            ++it;
+        }
+    }
+
+    // Tabrakan pemain dengan musuh
+    bool hitByEnemy = false;
+    BoundingBox* mBB = monsterSprite->GetBoundingBox();
+    for (const Enemy& e : enemies) {
+        if (e.alive && mBB->CollideWith(e.sprite->GetBoundingBox())) {
+            hitByEnemy = true;
+            break;
+        }
     }
 
     // Win / death check
-    bool hitGoal = monsterSprite->GetBoundingBox()->CollideWith(goalSprite->GetBoundingBox());
+    bool hitGoal = mBB->CollideWith(goalSprite->GetBoundingBox());
     bool fellOut = (y <= 0.0f);
 
-    if (hitGoal || fellOut) {
-        ResetLevel();
+    if (hitGoal || fellOut || hitByEnemy) {
         if (hitGoal) {
+            ResetLevel();
             game->SetScreenState(ScreenState::WIN);
+            return;
         }
         else {
             deathSound->Play(false);
+            ResetLevel();
             game->SetScreenState(ScreenState::DEATH);
+            return;
         }
     }
 
@@ -386,15 +582,30 @@ void InGame::Update(Game* game) {
 }
 
 void InGame::Render(Game* game) {
-    backgroundSprite->Draw();
+    for (int layer = 0; layer < 3; ++layer) {
+        for (int i = 0; i < 2; ++i) {
+            bgLayers[layer].sprites[i]->Draw();
+        }
+    }
+
     fpsText->Draw();
 
     for (Sprite* s : solidPlatforms) {
         s->Draw();
     }
 
+    for (const Enemy& e : enemies) {
+        if (e.alive) {
+            e.sprite->Draw();
+        }
+    }
+
     monsterSprite->Draw();
-    projectileSprite->Draw();
+
+    for (const Projectile& p : projectiles) {
+        p.sprite->Draw();
+    }
+
     goalSprite->Draw();
 
     if (debug) {
